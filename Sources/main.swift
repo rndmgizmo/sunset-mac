@@ -23,6 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var isOn = false
     private var hasState = false
     private var colorPanelOpen = false
+    private var menuOpen = false
+    private var savedSelection: [Int] = []   // last values written to UserDefaults
     private var delayedSend: DispatchWorkItem?
     private var runOrangeTest = CommandLine.arguments.contains("--test-orange")
     private var reconnectChecksRemaining = CommandLine.arguments.contains("--test-reconnect") ? 2 : 0
@@ -34,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             red = UInt8(clamping: values[0]); green = UInt8(clamping: values[1]); blue = UInt8(clamping: values[2])
         }
         if defaults.object(forKey: "brightness") != nil { brightness = max(1, min(100, defaults.integer(forKey: "brightness"))) }
+        savedSelection = [Int(red), Int(green), Int(blue), brightness]
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(systemSymbolName: "sun.horizon.fill", accessibilityDescription: "Sunset-Lampe")
         statusItem.button?.image?.isTemplate = true
@@ -91,8 +94,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         if menu === self.menu && menu.items.isEmpty { buildMenu() }
-        refresh()
+        refresh(updatingMenu: true)
     }
+    func menuWillOpen(_ menu: NSMenu) { menuOpen = true }
+    func menuDidClose(_ menu: NSMenu) { menuOpen = false }
 
     private func addItem(_ title: String, _ action: Selector?, to target: NSMenu? = nil, key: String = "") -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
@@ -167,12 +172,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return title
     }
 
-    private func refresh() {
-        guard lamp != nil else { return }
+    // Touches only what changed: every property set on the status item redraws it,
+    // and a closed menu is refreshed when it next opens (menuNeedsUpdate).
+    private func refresh(updatingMenu: Bool = false) {
+        guard lamp != nil, let button = statusItem.button else { return }
         if !lamp.ready { hasState = false }
-        statusItem.button?.appearsDisabled = !lamp.ready
-        statusItem.button?.toolTip = "Sunset · \(lamp.status)"
-        guard !menu.items.isEmpty else { return }   // menu not built yet
+        if button.appearsDisabled == lamp.ready { button.appearsDisabled = !lamp.ready }
+        let tip = LampPresentation.toolTip(lamp.status)
+        if button.toolTip != tip { button.toolTip = tip }
+        guard updatingMenu || menuOpen, !menu.items.isEmpty else { return }
 
         connectionItem?.title = lamp.status
         powerItem?.title = LampPresentation.powerTitle(hasState: hasState, isOn: isOn)
@@ -191,8 +199,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: Lamp actions
 
     private func saveSelection() {
-        defaults.set([Int(red), Int(green), Int(blue)], forKey: "lastRGB")
+        // Lamp state notifications repeat unchanged values; skip the cfprefsd round trip then.
+        let values = [Int(red), Int(green), Int(blue), brightness]
+        guard LampPresentation.selectionChanged(saved: savedSelection, current: values) else { return }
+        defaults.set(Array(values.prefix(3)), forKey: "lastRGB")
         defaults.set(brightness, forKey: "brightness")
+        savedSelection = values
     }
 
     private func applyColor() {

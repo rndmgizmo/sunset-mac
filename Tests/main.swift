@@ -50,6 +50,11 @@ precondition(P.powerTitle(hasState: true, isOn: true) == "Ausschalten")
 precondition(P.powerTitle(hasState: false, isOn: true) == "Einschalten")
 precondition(P.powerTitle(hasState: true, isOn: false) == "Einschalten")
 precondition(P.brightnessTitle(40) == "Helligkeit  ·  40 %")
+precondition(P.toolTip("Verbunden") == "Sunset · Verbunden")
+// Repeated identical lamp notifications must not rewrite the stored selection.
+precondition(!P.selectionChanged(saved: [255, 80, 8, 40], current: [255, 80, 8, 40]))
+precondition(P.selectionChanged(saved: [255, 80, 8, 40], current: [255, 80, 8, 41]))
+precondition(P.selectionChanged(saved: [], current: [255, 80, 8, 40]))
 
 // Lamp state notifications decode the colour packet the app itself sends.
 let state = P.decodeState(decoded)!

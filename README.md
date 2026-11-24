@@ -50,6 +50,12 @@ Gemessen am 24. November 2026 auf einem Mac mit Apple Silicon (arm64), macOS 27.
 
 \* RSS zählt unter macOS auch geteilte, gerade geladene Systembibliotheken mit und ist bei frisch gestarteten Prozessen deshalb hoch; die 1.3.0-Instanz lief zum Messzeitpunkt bereits 16 Minuten, ihre Seiten waren teilweise ausgelagert bzw. komprimiert. Aussagekräftig für den tatsächlichen Speicherbedarf ist der Footprint: **etwa 40–64 % weniger** als bei 1.3.0. Der Energieeinfluss (`top`-Spalte POWER) liegt bei 1.4.0 im Leerlauf bei 0,0.
 
+**Nachprüfung (24. November 2026, 21:45–22:15 Uhr):** Eine Messung meldete für 1.4.0 Restaktivität (CPU-Zeit +0,23 s in 30 s, Spitzen 2,1 %). Ursache waren Ereignisse von außen, nicht Sunset selbst:
+- Ein 150-s-`sample` und ein 10-minütiges Sekundenprotokoll zeigen im Leerlauf 0,00 s CPU-Zeit. Der Main-Thread wartet ausschließlich auf Ereignisse; es gibt keine Timer, keine Bluetooth-Pakete (keine Zustandsmeldungen, keine Überblendung aktiv) und keine Logeinträge.
+- CPU-Zeit fällt nur an, wenn das Menü geöffnet wird (erkennbar am Sprung von 14 auf 23 MB Footprint und von 3 auf 11 Threads) sowie in kurzen Phasen bei App-Wechseln bzw. Video unter der durchscheinenden Menüleiste, wenn macOS das Symbol neu zeichnet. Zum Vergleich lag eine andere Menüleisten-App im selben Zeitraum dauerhaft bei 10–310 ms CPU pro Sekunde, Sunset bei insgesamt 20 ms in 5 Minuten.
+- Zusätzlich vermieden: Das Symbol wird nur noch neu gesetzt, wenn sich Tooltip oder Verbindungsstatus wirklich ändern; Menüeinträge werden nur bei geöffnetem Menü aktualisiert; Farbe und Helligkeit werden nur bei Änderung gespeichert (keine `cfprefsd`-Zugriffe bei wiederholten Zustandsmeldungen).
+- Messung danach (neuer Build, verbunden, Menü geschlossen, keine Überblendung): 145 s ohne jede CPU-Zeit (0,0 % in allen 5-s-Intervallen), 1 Idle-Wakeup, 14 MB Footprint, 3 Threads, 194 Ports.
+
 Was dazu beiträgt: kein Fenster und kein Layout im Speicher, Menü und Farbauswahl werden erst beim ersten Öffnen erzeugt, keine Polling-Timer (Timer laufen nur während eines Verbindungsaufbaus bzw. 0,15 s beim Ziehen des Helligkeitsreglers), begrenzter Bluetooth-Scan, Paketprotokoll nur auf Wunsch.
 
 ## Bauen
@@ -86,7 +92,7 @@ Der Installer prüft das neue App-Bundle vor dem Austausch, beendet ausschließl
 
 `zsh release.sh` erzeugt ein ZIP mit Architektur und Version im Namen sowie eine SHA-256-Prüfsumme. GitHub Actions prüft und baut Änderungen auf `main` und Pull Requests. Ein gepushter Tag im Format `v1.3.0`, passend zur Version in `Info.plist`, erstellt automatisch ein öffentliches Release mit dem App-Archiv. Tag und App-Version müssen übereinstimmen.
 
-Die Pakete werden ad-hoc signiert. Developer-ID-Notarisierung und automatische Updates direkt innerhalb der App sind noch nicht eingerichtet.
+Die Pakete werden ad-hoc signiert. Dadurch kann macOS nach einem neuen Build erneut fragen, ob Sunset Bluetooth verwenden darf; bis „Erlauben“ geklickt ist, verbindet sich Sunset nicht. Developer-ID-Notarisierung und automatische Updates direkt innerhalb der App sind noch nicht eingerichtet.
 
 ## Protokoll und Prüfung am Gerät
 

@@ -35,6 +35,10 @@ enum LampPresentation {
 
     static func brightnessTitle(_ brightness: Int) -> String { "Helligkeit  ·  \(brightness) %" }
 
+    static func toolTip(_ status: String) -> String { "Sunset · \(status)" }
+
+    static func selectionChanged(saved: [Int], current: [Int]) -> Bool { saved != current }
+
     // Lamp state notification: bytes 6 mode, 7–9 RGB, 10 brightness, 11 speed.
     struct LampState: Equatable {
         let isOn: Bool

@@ -53,7 +53,7 @@ Gemessen am 24. November 2026 auf einem Mac mit Apple Silicon (arm64), macOS 27.
 **Nachprüfung (24. November 2026, 21:45–22:15 Uhr):** Eine Messung meldete für 1.4.0 Restaktivität (CPU-Zeit +0,23 s in 30 s, Spitzen 2,1 %). Ursache waren Ereignisse von außen, nicht Sunset selbst:
 - Ein 150-s-`sample` und ein 10-minütiges Sekundenprotokoll zeigen im Leerlauf 0,00 s CPU-Zeit. Der Main-Thread wartet ausschließlich auf Ereignisse; es gibt keine Timer, keine Bluetooth-Pakete (keine Zustandsmeldungen, keine Überblendung aktiv) und keine Logeinträge.
 - CPU-Zeit fällt nur an, wenn das Menü geöffnet wird (erkennbar am Sprung von 14 auf 23 MB Footprint und von 3 auf 11 Threads) sowie in kurzen Phasen bei App-Wechseln bzw. Video unter der durchscheinenden Menüleiste, wenn macOS das Symbol neu zeichnet. Zum Vergleich lag eine andere Menüleisten-App im selben Zeitraum dauerhaft bei 10–310 ms CPU pro Sekunde, Sunset bei insgesamt 20 ms in 5 Minuten.
-- Zusätzlich vermieden: Das Symbol wird nur noch neu gesetzt, wenn sich Tooltip oder Verbindungsstatus wirklich ändern; Menüeinträge werden nur bei geöffnetem Menü aktualisiert; Farbe und Helligkeit werden nur bei Änderung gespeichert (keine `cfprefsd`-Zugriffe bei wiederholten Zustandsmeldungen).
+- Seit Version 1.4.1 zusätzlich vermieden: Das Symbol wird nur noch neu gesetzt, wenn sich Tooltip oder Verbindungsstatus wirklich ändern; Menüeinträge werden nur bei geöffnetem Menü aktualisiert; Farbe und Helligkeit werden nur bei Änderung gespeichert (keine `cfprefsd`-Zugriffe bei wiederholten Zustandsmeldungen).
 - Messung danach (neuer Build, verbunden, Menü geschlossen, keine Überblendung): 145 s ohne jede CPU-Zeit (0,0 % in allen 5-s-Intervallen), 1 Idle-Wakeup, 14 MB Footprint, 3 Threads, 194 Ports.
 
 Was dazu beiträgt: kein Fenster und kein Layout im Speicher, Menü und Farbauswahl werden erst beim ersten Öffnen erzeugt, keine Polling-Timer (Timer laufen nur während eines Verbindungsaufbaus bzw. 0,15 s beim Ziehen des Helligkeitsreglers), begrenzter Bluetooth-Scan, Paketprotokoll nur auf Wunsch.
@@ -74,7 +74,7 @@ zsh test.sh
 
 ## Repository und Updates
 
-Öffentliches Repository: [rndmgizmo/sunset-mac](https://github.com/rndmgizmo/sunset-mac). Der Hauptbranch heißt `main`. Veröffentlichte Versionen: `v1.2.0` und `v1.3.0` (GitHub-Release). Version 1.4.0 (Build 5) ist lokal gebaut und noch nicht getaggt.
+Öffentliches Repository: [rndmgizmo/sunset-mac](https://github.com/rndmgizmo/sunset-mac). Der Hauptbranch heißt `main`. Veröffentlichte Versionen: `v1.2.0`, `v1.3.0` und `v1.4.0` (GitHub-Releases). Version 1.4.1 (Build 6) ist lokal gebaut und noch nicht getaggt.
 
 Den neuesten Stand aus Git holen, prüfen, bauen und nach Programme installieren:
 

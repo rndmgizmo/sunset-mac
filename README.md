@@ -74,7 +74,7 @@ zsh test.sh
 
 ## Repository und Updates
 
-Öffentliches Repository: [rndmgizmo/sunset-mac](https://github.com/rndmgizmo/sunset-mac). Der Hauptbranch heißt `main`. Veröffentlichte Versionen: `v1.2.0`, `v1.3.0` und `v1.4.0` (GitHub-Releases). Version 1.4.1 (Build 7) ist lokal gebaut und noch nicht getaggt.
+Öffentliches Repository: [rndmgizmo/sunset-mac](https://github.com/rndmgizmo/sunset-mac). Der Hauptbranch heißt `main`. Veröffentlichte Versionen: `v1.2.0`, `v1.3.0`, `v1.4.0` und `v1.4.1` (GitHub-Releases).
 
 Den neuesten Stand aus Git holen, prüfen, bauen und nach Programme installieren:
 

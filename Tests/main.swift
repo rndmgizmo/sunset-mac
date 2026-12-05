@@ -36,6 +36,19 @@ precondition(LogLevel.resolve(arguments: ["--log-verbose"], stored: "off") == .v
 precondition(LogLevel.resolve(arguments: ["--log-off", "--log-verbose"], stored: "verbose") == .off)
 precondition(LogLevel.off < .basic && LogLevel.basic < .verbose)
 precondition(!LogLevel.shouldTruncate(fileSize: 0) && LogLevel.shouldTruncate(fileSize: LogLevel.maxFileBytes))
+// Regression: macOS cleans /tmp, so a long-running app must recreate a deleted log file.
+let logTest = FileManager.default.temporaryDirectory.appendingPathComponent("sunset-logtest-\(getpid()).log")
+try? FileManager.default.removeItem(at: logTest)
+LogFile.append("eins", to: logTest)
+LogFile.append("zwei", to: logTest)
+precondition((try? String(contentsOf: logTest, encoding: .utf8)) == "eins\nzwei\n")
+try? FileManager.default.removeItem(at: logTest)
+LogFile.append("drei", to: logTest)
+precondition((try? String(contentsOf: logTest, encoding: .utf8)) == "drei\n", "deleted log file must be recreated")
+try? Data(repeating: 0x2e, count: Int(LogLevel.maxFileBytes)).write(to: logTest)
+LogFile.append("vier", to: logTest)
+precondition((try? String(contentsOf: logTest, encoding: .utf8)) == "vier\n", "oversized log is truncated first")
+try? FileManager.default.removeItem(at: logTest)
 
 // Menu state: nothing is checked until the lamp reports or receives a state.
 typealias P = LampPresentation

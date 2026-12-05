@@ -39,13 +39,8 @@ final class BluetoothLamp: NSObject, CBCentralManagerDelegate, CBPeripheralDeleg
 
     // Writes happen only on connection events, never periodically.
     func log(_ message: String, level: LogLevel = .basic) {
-        guard level <= logLevel, logLevel > .off,
-              let file = try? FileHandle(forWritingTo: logURL) else { return }
-        defer { try? file.close() }
-        if let size = try? file.seekToEnd(), LogLevel.shouldTruncate(fileSize: size) {
-            try? file.truncate(atOffset: 0)
-        }
-        try? file.write(contentsOf: Data(("\(Date()): \(message)\n").utf8))
+        guard level <= logLevel, logLevel > .off else { return }
+        LogFile.append("\(Date()): \(message)", to: logURL)
     }
 
     private func update(_ text: String) {

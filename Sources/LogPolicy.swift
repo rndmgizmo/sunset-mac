@@ -25,3 +25,18 @@ enum LogLevel: Int, Comparable {
 
     static func shouldTruncate(fileSize: UInt64) -> Bool { fileSize >= maxFileBytes }
 }
+
+enum LogFile {
+    // Appends one line. The file is recreated if it vanished: macOS periodically
+    // cleans /tmp, and a menu bar app can run for weeks between launches.
+    static func append(_ line: String, to url: URL) {
+        let manager = FileManager.default
+        if !manager.fileExists(atPath: url.path) { manager.createFile(atPath: url.path, contents: nil) }
+        guard let file = try? FileHandle(forWritingTo: url) else { return }
+        defer { try? file.close() }
+        if let size = try? file.seekToEnd(), LogLevel.shouldTruncate(fileSize: size) {
+            try? file.truncate(atOffset: 0)
+        }
+        try? file.write(contentsOf: Data((line + "\n").utf8))
+    }
+}

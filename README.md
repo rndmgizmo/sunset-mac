@@ -27,7 +27,7 @@ Die Lampensteuerung benötigt weder Internet noch Home Assistant.
 
 ## Diagnoseprotokoll
 
-Sunset schreibt nach `/tmp/sunsetmac.log` – nur bei Verbindungsereignissen, nie periodisch. Das Protokoll wird bei jedem Start geleert und ab 256 KB gekürzt.
+Sunset schreibt nach `/tmp/sunsetmac.log` – nur bei Verbindungsereignissen, nie periodisch. Das Protokoll wird bei jedem Start geleert und ab 256 KB gekürzt. Räumt macOS die Datei aus `/tmp` weg, legt Sunset sie beim nächsten Ereignis neu an (seit 1.4.1, Build 7).
 
 ```sh
 defaults write local.sunsetmac logLevel -string basic     # Standard: Verbindung, Status, Fehler
@@ -74,7 +74,7 @@ zsh test.sh
 
 ## Repository und Updates
 
-Öffentliches Repository: [rndmgizmo/sunset-mac](https://github.com/rndmgizmo/sunset-mac). Der Hauptbranch heißt `main`. Veröffentlichte Versionen: `v1.2.0`, `v1.3.0` und `v1.4.0` (GitHub-Releases). Version 1.4.1 (Build 6) ist lokal gebaut und noch nicht getaggt.
+Öffentliches Repository: [rndmgizmo/sunset-mac](https://github.com/rndmgizmo/sunset-mac). Der Hauptbranch heißt `main`. Veröffentlichte Versionen: `v1.2.0`, `v1.3.0` und `v1.4.0` (GitHub-Releases). Version 1.4.1 (Build 7) ist lokal gebaut und noch nicht getaggt.
 
 Den neuesten Stand aus Git holen, prüfen, bauen und nach Programme installieren:
 
@@ -107,7 +107,7 @@ Version 1.2 wurde am selben Tag unter `/Applications/Sunset.app` installiert und
 Am 24. November 2026 wurde Version 1.4.0 mit `zsh install.sh` installiert (Vorversion unter `build/backups/`) und geprüft:
 
 - Getestet: Prozess läuft als `UIElement` (`lsappinfo`), kein Dock-Symbol (Bildschirmfoto des Docks), Sonnenuntergang-Symbol in der Menüleiste, keine App-Fenster. Menü per `--test-menu` geöffnet und abfotografiert (alle Einträge, Farbpunkte, Status „Verbunden“, Bedienelemente aktiv) – das Menü schließt sich dabei nach drei Sekunden selbst. Normales Beenden (Quit-Ereignis) beendet die App wirklich und trennt Bluetooth sauber; danach Neustart. Startverbindungen in 0,34–0,91 s, jeweils ohne Lichtbefehl. `--test-reconnect`: Start plus zwei erzwungene Neuverbindungen in 0,403 / 0,650 / 0,711 s, jeweils direkt nach dem Trennen ohne Pause. Die Beleuchtung wurde bei keinem Test verändert. Haupt-Queue-Blöcke (Helligkeits-Entprellung, Bluetooth-Rückrufe) laufen auch bei geöffnetem Menü weiter (separates Testprogramm).
-- Per Unit-Test geprüft: Protokoll, Wiederverbindungs-Backoff, Begrenzung des Bluetooth-Scans, Log-Stufen, Menüzustand (Haken, Titel), Dekodierung der Zustandsmeldung.
+- Per Unit-Test geprüft: Protokoll, Wiederverbindungs-Backoff, Begrenzung des Bluetooth-Scans, Log-Stufen, Neuanlage einer gelöschten Logdatei, Menüzustand (Haken, Titel), Dekodierung der Zustandsmeldung.
 - Nicht am Gerät getestet: Klicks auf Presets, Helligkeitsregler, Farbwechsel, An/Aus und die freie Farbauswahl (würden das Licht verändern), ⌘Q-Kürzel bei geöffnetem Menü und Tastenkürzel in der Farbauswahl, Verhalten bei unerreichbarer Lampe bzw. Scan-Abbruch nach fünf Runden, Bluetooth aus/an, Abmelden/Neustart.
 
 Diagnoselog der laufenden App: `/tmp/sunsetmac.log`. Der separate Prüfer unter `Tools/BluetoothProbe.swift` liest ausschließlich Dienste aus.
